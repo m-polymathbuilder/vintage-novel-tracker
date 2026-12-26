@@ -1,0 +1,28 @@
+import React from "react";
+import { Button } from "@/components/ui/button";
+import VintageRecord from "@/components/novel/VintageRecord";
+import MusicTransport from "@/components/novel/MusicTransport";
+import useMusicPlayback from "@/components/novel/useMusicPlayback";
+import useMusicSource from "@/components/novel/useMusicSource";
+
+export default function VintageMusicPlayer({ file }) {
+  const source = useMusicSource(file);
+  const player = useMusicPlayback(source.data);
+  const error = source.isError ? "The recording could not be loaded." : player.error;
+  const busy = source.isLoading || player.busy;
+  return (
+    <div className="space-y-5">
+      <audio ref={player.ref} src={source.data || undefined} preload="metadata" {...player.events} />
+      <VintageRecord />
+      <MusicTransport playing={player.playing} busy={busy} time={player.time} duration={player.duration} volume={player.volume} disabled={!source.data} onToggle={player.toggle} onSeek={player.seek} onVolume={player.changeVolume} />
+      <div aria-live="polite" className="font-display text-[10px] uppercase tracking-wider text-muted-foreground">
+        {error ? (
+          <div className="space-y-2 normal-case tracking-normal">
+            <p className="text-destructive">{error}</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => source.refetch().then(() => player.reload())}>Reload track</Button>
+          </div>
+        ) : busy ? "Loading recording…" : player.playing ? "Now playing" : "Press play when you're ready"}
+      </div>
+    </div>
+  );
+}
